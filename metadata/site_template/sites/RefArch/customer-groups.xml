@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Customer groups for the loyalty tiers.
+    These are STATIC groups (members assigned manually in Business Manager or
+    via the Customer API). If tier ever becomes attribute-driven, convert these
+    to rule-based groups instead.
+    Guest / anonymous shoppers are the built-in "Everyone" group and need no
+    definition here - they get the baseline shipping (Standard price table only).
+-->
+<customer-groups xmlns="http://www.demandware.com/xml/impex/customergroup/2007-06-30">
+    <customer-group group-id="Myer_One">
+        <description>Tier 1 - Myer One members</description>
+    </customer-group>
+    <customer-group group-id="Silver">
+        <description>Tier 2 - Silver loyalty tier (shipping benefit TBD)</description>
+    </customer-group>
+    <customer-group group-id="Gold">
+        <description>Tier 3 - Gold loyalty tier (free standard delivery)</description>
+    </customer-group>
+    <customer-group group-id="Platinum">
+        <description>Tier 4 - Platinum loyalty tier (free standard + free Big &amp; Bulky delivery)</description>
+    </customer-group>
+</customer-groups>

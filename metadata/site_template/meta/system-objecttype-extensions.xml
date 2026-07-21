@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Product custom attribute used to flag oversized items that require the
+    Big & Bulky shipping method. The shipping hook in app_custom_cartridge
+    reads Product.custom.isBigAndBulky to decide whether to offer that method.
+-->
+<metadata xmlns="http://www.demandware.com/xml/impex/metadata/2006-10-31">
+    <type-extension type-id="Product">
+        <custom-attribute-definitions>
+            <attribute-definition attribute-id="isBigAndBulky">
+                <display-name xml:lang="x-default">Big &amp; Bulky Item</display-name>
+                <description xml:lang="x-default">When true, this product requires the Big &amp; Bulky shipping method.</description>
+                <type>boolean</type>
+                <localizable-flag>false</localizable-flag>
+                <site-specific-flag>false</site-specific-flag>
+                <mandatory-flag>false</mandatory-flag>
+                <visible-flag>true</visible-flag>
+                <externally-managed-flag>false</externally-managed-flag>
+                <order-required-flag>false</order-required-flag>
+                <externally-defined-flag>false</externally-defined-flag>
+                <default-value>false</default-value>
+            </attribute-definition>
+        </custom-attribute-definitions>
+        <group-definitions>
+            <attribute-group group-id="shipping">
+                <display-name xml:lang="x-default">Shipping</display-name>
+                <attribute attribute-id="isBigAndBulky"/>
+            </attribute-group>
+        </group-definitions>
+    </type-extension>
+</metadata>
