@@ -17,12 +17,20 @@
 
 var Status = require('dw/system/Status');
 var Logger = require('dw/system/Logger');
+var myerOnePriceHelper = require('*/cartridge/scripts/helpers/myerOnePriceHelper');
 
 /**
  * Adds custom attributes to the product response document.
  *
  * Any attribute that should surface in the API payload MUST be prefixed with
  * `c_`; OCAPI/SCAPI silently drops attributes that are not.
+ *
+ * Myer One pricing (cache-friendly split): the product response stays IMPERSONAL
+ * — the same document for guests and members — so it remains edge-cacheable. We
+ * expose the member price as DISPLAY data (`c_myerOnePrice`); the FE decides how
+ * to render it based on auth state, and the actual charged price is applied at
+ * the basket via the Myer One promotion. Both read the same price book, so the
+ * displayed and charged prices stay consistent.
  *
  * @param {dw.catalog.Product} product - the SFCC product being served
  * @param {dw.ocapi.shop.product.Product} productResponse - the response document to mutate
@@ -34,8 +42,11 @@ function modifyGETResponse(product, productResponse) {
             return new Status(Status.OK);
         }
 
-        // Example custom attribute — replace with real business logic.
-        productResponse.c_isNew = product.custom && product.custom.isNew ? product.custom.isNew : false;
+        var myerOnePrice = myerOnePriceHelper.getMyerOnePrice(product);
+        productResponse.c_hasMyerOnePrice = myerOnePrice !== null;
+        if (myerOnePrice !== null) {
+            productResponse.c_myerOnePrice = myerOnePrice.value;
+        }
     } catch (e) {
         // Never fail the API response because of a hook error; log and continue.
         Logger.getLogger('productHooks', 'modifyGETResponse')

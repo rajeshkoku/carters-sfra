@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-    Product custom attribute used to flag oversized items that require the
-    Big & Bulky shipping method. The shipping hook in app_custom_cartridge
-    reads Product.custom.isBigAndBulky to decide whether to offer that method.
+    Custom attributes:
+    - Product.isBigAndBulky: flags oversized items that require the Big & Bulky
+      shipping method (read by the shipping hook).
+    - Customer.isMyerOne: single source of truth for Myer One membership. Drives
+      BOTH the FE display decision (exposed as c_isMyerOne on the customer API)
+      AND the Myer_One dynamic customer group that qualifies the member-price
+      promotion. Set this when an account is linked to Myer One.
 -->
 <metadata xmlns="http://www.demandware.com/xml/impex/metadata/2006-10-31">
     <type-extension type-id="Product">
@@ -25,6 +29,28 @@
             <attribute-group group-id="shipping">
                 <display-name xml:lang="x-default">Shipping</display-name>
                 <attribute attribute-id="isBigAndBulky"/>
+            </attribute-group>
+        </group-definitions>
+    </type-extension>
+    <type-extension type-id="Profile">
+        <custom-attribute-definitions>
+            <attribute-definition attribute-id="isMyerOne">
+                <display-name xml:lang="x-default">Myer One Member</display-name>
+                <description xml:lang="x-default">When true, the customer is a Myer One member and receives Myer One pricing.</description>
+                <type>boolean</type>
+                <localizable-flag>false</localizable-flag>
+                <mandatory-flag>false</mandatory-flag>
+                <visible-flag>true</visible-flag>
+                <externally-managed-flag>false</externally-managed-flag>
+                <order-required-flag>false</order-required-flag>
+                <externally-defined-flag>false</externally-defined-flag>
+                <default-value>false</default-value>
+            </attribute-definition>
+        </custom-attribute-definitions>
+        <group-definitions>
+            <attribute-group group-id="loyalty">
+                <display-name xml:lang="x-default">Loyalty</display-name>
+                <attribute attribute-id="isMyerOne"/>
             </attribute-group>
         </group-definitions>
     </type-extension>

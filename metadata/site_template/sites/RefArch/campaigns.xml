@@ -36,4 +36,25 @@
             </customer-groups>
         </qualifiers>
     </promotion-campaign-assignment>
+
+    <!--
+        Myer One member pricing campaign. The member-price promotion is qualified
+        by the Myer_One customer group, so only logged-in Myer One members are
+        charged the member price; guests never qualify (they only see the display
+        price via c_myerOnePrice).
+    -->
+    <campaign campaign-id="MyerOneMemberPricing">
+        <enabled-flag>true</enabled-flag>
+        <description>Myer One member pricing (per-product price-book prices).</description>
+        <start-date>2026-01-01T00:00:00.000Z</start-date>
+    </campaign>
+
+    <promotion-campaign-assignment promotion-id="myer-one-member-price" campaign-id="MyerOneMemberPricing">
+        <enabled-flag>true</enabled-flag>
+        <qualifiers match-mode="any">
+            <customer-groups match-mode="any">
+                <customer-group group-id="Myer_One"/>
+            </customer-groups>
+        </qualifiers>
+    </promotion-campaign-assignment>
 </campaigns>

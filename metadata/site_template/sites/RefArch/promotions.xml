@@ -50,4 +50,31 @@
             <free/>
         </discount>
     </shipping-promotion>
+
+    <!--
+        Myer One member price (CHARGE side).
+        This is a CUSTOM product promotion: SFCC has no OOTB discount type that
+        applies per-product prices from a price book, so the discount is computed
+        by cartridge script
+          app_custom_cartridge/cartridge/scripts/promotions/myerOneMemberPrice.js
+        which reads the myer-one-prices price book (same source as the display
+        hooks) and applies an amount-off down to the member price.
+
+        The <custom> discount block below marks intent; verify/complete the
+        custom-discount wiring in Business Manager (Discount -> Custom -> script)
+        against your platform version. Customer-group qualification (Myer_One) is
+        applied via the promotion-campaign-assignment in campaigns.xml.
+    -->
+    <product-promotion promotion-id="myer-one-member-price">
+        <enabled-flag>true</enabled-flag>
+        <searchable-flag>false</searchable-flag>
+        <exclusivity>no</exclusivity>
+        <description>Applies Myer One member price-book prices for logged-in Myer One members.</description>
+        <callout-msg xml:lang="x-default">Myer One member price</callout-msg>
+        <discount>
+            <custom>
+                <script>app_custom_cartridge/cartridge/scripts/promotions/myerOneMemberPrice.js</script>
+            </custom>
+        </discount>
+    </product-promotion>
 </promotions>
