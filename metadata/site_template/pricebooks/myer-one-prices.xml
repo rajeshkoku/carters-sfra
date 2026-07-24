@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Myer One member price book (single source of truth for member pricing).
+
+    - Sparse: only the products that have a member price get an entry.
+    - online-flag = true so getPriceBookPrice can read it.
+    - Set <parent> to your list price book id.
+    - DO NOT assign this price book as an active site price book. If assigned and
+      cheaper, its price would become the active price for GUESTS too. It is read
+      only via the applicable-price-books override in myerOnePriceHelper, and
+      applied to members only via the Myer One custom promotion.
+
+    Replace the example product ids / amounts with real data (or import prices
+    through your normal price-feed process).
+-->
+<pricebooks xmlns="http://www.demandware.com/xml/impex/pricebook/2006-10-31">
+    <pricebook>
+        <header pricebook-id="myer-one-prices">
+            <currency>USD</currency>
+            <display-name xml:lang="x-default">Myer One Member Prices</display-name>
+            <online-flag>true</online-flag>
+            <!-- <parent>usd-list-prices</parent> -->
+        </header>
+        <price-tables>
+            <price-table product-id="EXAMPLE-SKU-1">
+                <amount quantity="1">79.00</amount>
+            </price-table>
+            <price-table product-id="EXAMPLE-SKU-2">
+                <amount quantity="1">129.00</amount>
+            </price-table>
+        </price-tables>
+    </pricebook>
+</pricebooks>

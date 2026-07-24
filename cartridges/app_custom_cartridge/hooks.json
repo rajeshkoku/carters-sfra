@@ -1,0 +1,16 @@
+{
+    "hooks": [
+        {
+            "name": "dw.ocapi.shop.product.modifyGETResponse",
+            "script": "./cartridge/scripts/hooks/product/productHooks.js"
+        },
+        {
+            "name": "dw.ocapi.shop.basket.shippingMethods.modifyGETResponse",
+            "script": "./cartridge/scripts/hooks/shipping/shippingHooks.js"
+        },
+        {
+            "name": "dw.ocapi.shop.product_search.modifyGETResponse",
+            "script": "./cartridge/scripts/hooks/search/productSearchHooks.js"
+        }
+    ]
+}

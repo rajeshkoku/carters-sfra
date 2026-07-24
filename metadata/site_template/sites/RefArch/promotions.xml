@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Shipping promotions expressing the TIER EXCEPTIONS on top of the baseline
+    Standard price table (which already gives everyone free shipping at $99+).
+
+      free-standard-shipping   -> makes Standard free with no threshold
+                                  (assigned to Gold + Platinum via campaign).
+      free-bigandbulky-shipping-> makes Big & Bulky free
+                                  (assigned to Platinum only via campaign).
+
+    Customer-group targeting is NOT set on the promotion itself - it is applied
+    through the promotion-campaign-assignment qualifiers in campaigns.xml, so
+    the same promotion can be reused across tiers.
+
+    NOTE: promotion XML is schema/version sensitive. Recommended workflow is to
+    import this as a starting point, verify in Business Manager, then re-export
+    to capture the exact discount element shape your instance expects.
+-->
+<promotions xmlns="http://www.demandware.com/xml/impex/promotion/2008-01-31">
+    <shipping-promotion promotion-id="free-standard-shipping">
+        <enabled-flag>true</enabled-flag>
+        <searchable-flag>false</searchable-flag>
+        <exclusivity>no</exclusivity>
+        <description>Free standard delivery for eligible loyalty tiers (Gold, Platinum).</description>
+        <callout-msg xml:lang="x-default">FREE Standard Delivery</callout-msg>
+        <qualifying-shipping-methods match-mode="any">
+            <shipping-method-id>Standard</shipping-method-id>
+        </qualifying-shipping-methods>
+        <discounted-shipping-methods match-mode="any">
+            <shipping-method-id>Standard</shipping-method-id>
+        </discounted-shipping-methods>
+        <discount>
+            <free/>
+        </discount>
+    </shipping-promotion>
+
+    <shipping-promotion promotion-id="free-bigandbulky-shipping">
+        <enabled-flag>true</enabled-flag>
+        <searchable-flag>false</searchable-flag>
+        <exclusivity>no</exclusivity>
+        <description>Free Big &amp; Bulky delivery for Platinum tier.</description>
+        <callout-msg xml:lang="x-default">FREE Big &amp; Bulky Delivery</callout-msg>
+        <qualifying-shipping-methods match-mode="any">
+            <shipping-method-id>BigAndBulky</shipping-method-id>
+        </qualifying-shipping-methods>
+        <discounted-shipping-methods match-mode="any">
+            <shipping-method-id>BigAndBulky</shipping-method-id>
+        </discounted-shipping-methods>
+        <discount>
+            <free/>
+        </discount>
+    </shipping-promotion>
+
+    <!--
+        Myer One member price (CHARGE side).
+        This is a CUSTOM product promotion: SFCC has no OOTB discount type that
+        applies per-product prices from a price book, so the discount is computed
+        by cartridge script
+          app_custom_cartridge/cartridge/scripts/promotions/myerOneMemberPrice.js
+        which reads the myer-one-prices price book (same source as the display
+        hooks) and applies an amount-off down to the member price.
+
+        The <custom> discount block below marks intent; verify/complete the
+        custom-discount wiring in Business Manager (Discount -> Custom -> script)
+        against your platform version. Customer-group qualification (Myer_One) is
+        applied via the promotion-campaign-assignment in campaigns.xml.
+    -->
+    <product-promotion promotion-id="myer-one-member-price">
+        <enabled-flag>true</enabled-flag>
+        <searchable-flag>false</searchable-flag>
+        <exclusivity>no</exclusivity>
+        <description>Applies Myer One member price-book prices for logged-in Myer One members.</description>
+        <callout-msg xml:lang="x-default">Myer One member price</callout-msg>
+        <discount>
+            <custom>
+                <script>app_custom_cartridge/cartridge/scripts/promotions/myerOneMemberPrice.js</script>
+            </custom>
+        </discount>
+    </product-promotion>
+</promotions>

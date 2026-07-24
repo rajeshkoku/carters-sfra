@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Shipping methods.
+
+    Standard:  base fee $8.99, becomes FREE for merchandise totals >= $99.
+               The $99 free-shipping threshold is expressed natively via the
+               price table (order-value based), so it applies to EVERYONE
+               (guest + all tiers) with no promotion required.
+
+    BigAndBulky: separate method for oversized items. Base fee is a placeholder.
+               Only Platinum gets it free (via the shipping promotion). Its
+               applicability (only offer it when the basket has a big & bulky
+               product) is handled by the SCAPI shipping hook in
+               app_custom_cartridge, not here.
+
+    NOTE: element/namespace names below follow the standard shipping schema but
+    should be validated against your instance's own shipping.xml export version.
+-->
+<shipping xmlns="http://www.demandware.com/xml/impex/shipping/2007-08-21">
+    <shipping-method method-id="Standard">
+        <display-name xml:lang="x-default">Standard Delivery</display-name>
+        <description xml:lang="x-default">Standard ground delivery. Free for orders $99 and over.</description>
+        <enabled-flag>true</enabled-flag>
+        <online-flag>true</online-flag>
+        <base-method-flag>true</base-method-flag>
+        <default-method-flag>true</default-method-flag>
+        <tax-class-id>Standard</tax-class-id>
+        <price-table>
+            <amount order-value="0.00">8.99</amount>
+            <amount order-value="99.00">0.00</amount>
+        </price-table>
+    </shipping-method>
+    <shipping-method method-id="BigAndBulky">
+        <display-name xml:lang="x-default">Big &amp; Bulky Delivery</display-name>
+        <description xml:lang="x-default">Delivery for large / oversized items.</description>
+        <enabled-flag>true</enabled-flag>
+        <online-flag>true</online-flag>
+        <base-method-flag>false</base-method-flag>
+        <default-method-flag>false</default-method-flag>
+        <tax-class-id>Standard</tax-class-id>
+        <price-table>
+            <amount order-value="0.00">49.99</amount>
+        </price-table>
+    </shipping-method>
+</shipping>
