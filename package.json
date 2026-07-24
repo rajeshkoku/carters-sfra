@@ -33,8 +33,7 @@
     "build:isml": "./node_modules/.bin/isml-linter --build",
     "fix:isml": "./node_modules/.bin/isml-linter --autofix",
     "upload": "sgmf-scripts --upload",
-    "uploadCartridge": "sgmf-scripts --uploadCartridge app_storefront_base && sgmf-scripts --uploadCartridge modules && sgmf-scripts --uploadCartridge bm_app_storefront_base",
-    "watch": "sgmf-scripts --watch",
+    "uploadCartridge": "sgmf-scripts --uploadCartridge app_custom_mirakl && sgmf-scripts --uploadCartridge app_storefront_base && sgmf-scripts --uploadCartridge modules && sgmf-scripts --uploadCartridge int_mirakl && sgmf-scripts --uploadCartridge int_mirakl_sfra && sgmf-scripts --uploadCartridge bm_mirakl && sgmf-scripts --uploadCartridge bm_app_storefront_base",
     "watch:static": "sgmf-scripts --watch static",
     "release": "node bin/Makefile release --"
   },

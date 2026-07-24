@@ -44,3 +44,4 @@ test/appium/webdriver/config.json
 .idea
 test/acceptance/report
 test/integration/config.json
+*.json
