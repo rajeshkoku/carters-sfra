@@ -21,43 +21,59 @@ var myerOnePriceHelper = require('*/cartridge/scripts/helpers/myerOnePriceHelper
 var miraklPriceHelper = require('*/cartridge/scripts/helpers/miraklPriceHelper');
 
 /**
- * Applies Mirakl marketplace prices to the response for a 3P product.
+ * Applies Mirakl marketplace prices AND delivery info to the response for a 3P
+ * product, from a single offer read.
  *
- * Maps Mirakl offer prices to: list (`c_miraklListPrice`), sale
- * (`c_miraklSalePrice`), and Myer One (`c_myerOnePrice`, shared with the
- * catalog member-pricing feature so the FE reads one attribute). The active
- * `price` is set to the sale price when present, otherwise the list price.
+ * Prices map to: list (`c_miraklListPrice`), sale (`c_miraklSalePrice`), and
+ * Myer One (`c_myerOnePrice`, shared with the catalog member-pricing feature so
+ * the FE reads one attribute). The active `price` is set to the sale price when
+ * present, otherwise the list price.
+ *
+ * Delivery info (`c_miraklDelivery`) powers the PDP delivery block: seller
+ * ("Sent by ..."), per-zone shipping options (method label + price), lead time,
+ * and the in-store availability flag (3P is delivery only).
  *
  * @param {dw.catalog.Product} product - the 3P product
  * @param {dw.ocapi.shop.product.Product} productResponse - response doc to mutate
- * @returns {boolean} true when Mirakl prices were applied
+ * @returns {boolean} true when Mirakl data was applied
  */
 function applyMiraklPrices(product, productResponse) {
-    var prices = miraklPriceHelper.getMiraklPrices(product);
-    if (!prices) {
+    var data = miraklPriceHelper.getMiraklData(product);
+    if (!data) {
         return false;
     }
 
     productResponse.c_is3P = true;
-    if (prices.currency) {
-        productResponse.c_miraklCurrency = prices.currency;
-    }
-    if (prices.listPrice !== null) {
-        productResponse.c_miraklListPrice = prices.listPrice;
-    }
-    if (prices.salePrice !== null) {
-        productResponse.c_miraklSalePrice = prices.salePrice;
+
+    var prices = data.prices;
+    if (prices) {
+        if (prices.currency) {
+            productResponse.c_miraklCurrency = prices.currency;
+        }
+        if (prices.listPrice !== null) {
+            productResponse.c_miraklListPrice = prices.listPrice;
+        }
+        if (prices.salePrice !== null) {
+            productResponse.c_miraklSalePrice = prices.salePrice;
+        }
+
+        productResponse.c_hasMyerOnePrice = prices.myerOnePrice !== null;
+        if (prices.myerOnePrice !== null) {
+            productResponse.c_myerOnePrice = prices.myerOnePrice;
+        }
+
+        // Effective active price for a 3P product: sale when present, else list.
+        var effective = prices.salePrice !== null ? prices.salePrice : prices.listPrice;
+        if (effective !== null) {
+            productResponse.price = effective;
+        }
     }
 
-    productResponse.c_hasMyerOnePrice = prices.myerOnePrice !== null;
-    if (prices.myerOnePrice !== null) {
-        productResponse.c_myerOnePrice = prices.myerOnePrice;
-    }
-
-    // Effective active price for a 3P product: sale when present, else list.
-    var effective = prices.salePrice !== null ? prices.salePrice : prices.listPrice;
-    if (effective !== null) {
-        productResponse.price = effective;
+    if (data.delivery) {
+        // Complex object; the FE picks the shipping option matching the shopper's
+        // postcode/zone. If your platform does not serialize complex c_ attributes
+        // on the product document, JSON.stringify this instead.
+        productResponse.c_miraklDelivery = data.delivery;
     }
 
     return true;
