@@ -18,6 +18,50 @@
 var Status = require('dw/system/Status');
 var Logger = require('dw/system/Logger');
 var myerOnePriceHelper = require('*/cartridge/scripts/helpers/myerOnePriceHelper');
+var miraklPriceHelper = require('*/cartridge/scripts/helpers/miraklPriceHelper');
+
+/**
+ * Applies Mirakl marketplace prices to the response for a 3P product.
+ *
+ * Maps Mirakl offer prices to: list (`c_miraklListPrice`), sale
+ * (`c_miraklSalePrice`), and Myer One (`c_myerOnePrice`, shared with the
+ * catalog member-pricing feature so the FE reads one attribute). The active
+ * `price` is set to the sale price when present, otherwise the list price.
+ *
+ * @param {dw.catalog.Product} product - the 3P product
+ * @param {dw.ocapi.shop.product.Product} productResponse - response doc to mutate
+ * @returns {boolean} true when Mirakl prices were applied
+ */
+function applyMiraklPrices(product, productResponse) {
+    var prices = miraklPriceHelper.getMiraklPrices(product);
+    if (!prices) {
+        return false;
+    }
+
+    productResponse.c_is3P = true;
+    if (prices.currency) {
+        productResponse.c_miraklCurrency = prices.currency;
+    }
+    if (prices.listPrice !== null) {
+        productResponse.c_miraklListPrice = prices.listPrice;
+    }
+    if (prices.salePrice !== null) {
+        productResponse.c_miraklSalePrice = prices.salePrice;
+    }
+
+    productResponse.c_hasMyerOnePrice = prices.myerOnePrice !== null;
+    if (prices.myerOnePrice !== null) {
+        productResponse.c_myerOnePrice = prices.myerOnePrice;
+    }
+
+    // Effective active price for a 3P product: sale when present, else list.
+    var effective = prices.salePrice !== null ? prices.salePrice : prices.listPrice;
+    if (effective !== null) {
+        productResponse.price = effective;
+    }
+
+    return true;
+}
 
 /**
  * Adds custom attributes to the product response document.
@@ -25,12 +69,14 @@ var myerOnePriceHelper = require('*/cartridge/scripts/helpers/myerOnePriceHelper
  * Any attribute that should surface in the API payload MUST be prefixed with
  * `c_`; OCAPI/SCAPI silently drops attributes that are not.
  *
- * Myer One pricing (cache-friendly split): the product response stays IMPERSONAL
- * — the same document for guests and members — so it remains edge-cacheable. We
- * expose the member price as DISPLAY data (`c_myerOnePrice`); the FE decides how
- * to render it based on auth state, and the actual charged price is applied at
- * the basket via the Myer One promotion. Both read the same price book, so the
- * displayed and charged prices stay consistent.
+ * Pricing branches on the product source:
+ *  - 3P (marketplace) products (`custom.is3P`): prices come live from Mirakl
+ *    (list / sale / Myer One), keyed by `custom.miraklProductId`.
+ *  - Catalog products: the Myer One member price comes from the price book
+ *    (cache-friendly split; the charged price is applied at the basket).
+ *
+ * The response stays IMPERSONAL (same document for guests and members) so it
+ * remains edge-cacheable.
  *
  * @param {dw.catalog.Product} product - the SFCC product being served
  * @param {dw.ocapi.shop.product.Product} productResponse - the response document to mutate
@@ -42,10 +88,14 @@ function modifyGETResponse(product, productResponse) {
             return new Status(Status.OK);
         }
 
-        var myerOnePrice = myerOnePriceHelper.getMyerOnePrice(product);
-        productResponse.c_hasMyerOnePrice = myerOnePrice !== null;
-        if (myerOnePrice !== null) {
-            productResponse.c_myerOnePrice = myerOnePrice.value;
+        if (product.custom && product.custom.is3P) {
+            applyMiraklPrices(product, productResponse);
+        } else {
+            var myerOnePrice = myerOnePriceHelper.getMyerOnePrice(product);
+            productResponse.c_hasMyerOnePrice = myerOnePrice !== null;
+            if (myerOnePrice !== null) {
+                productResponse.c_myerOnePrice = myerOnePrice.value;
+            }
         }
     } catch (e) {
         // Never fail the API response because of a hook error; log and continue.

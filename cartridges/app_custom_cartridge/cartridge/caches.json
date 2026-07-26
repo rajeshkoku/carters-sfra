@@ -1,0 +1,8 @@
+{
+    "caches": [
+        {
+            "id": "MiraklOffers",
+            "expireAfterSeconds": 3600
+        }
+    ]
+}
