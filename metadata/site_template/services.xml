@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Service definition for the reused Mirakl LocalServiceRegistry service
+    (app_custom_mirakl MiraklService.js -> LocalServiceRegistry.createService('MiraklProductsService')).
+
+    The service base URL comes from the credential <url>; the service script
+    appends /api/products/offers?... at request time.
+
+    Bearer token: the code currently sends it from miraklConfig (Site preference
+    `miraklBearerToken` with a dev-token fallback). For production you may instead
+    store it in the credential <password> and adjust the service to read it there.
+
+    NOTE: verify element names against your instance's own services.xml export
+    (schema is version sensitive).
+-->
+<services xmlns="http://www.demandware.com/xml/impex/services/2014-09-26">
+    <service-credential credential-id="MiraklProductsService.cred">
+        <url>https://nagarroau-dev.mirakl.net</url>
+        <user></user>
+        <password></password>
+    </service-credential>
+
+    <service-profile profile-id="mirakl.profile">
+        <timeout-millis>5000</timeout-millis>
+        <rate-limit-enabled>false</rate-limit-enabled>
+        <rate-limit-calls>0</rate-limit-calls>
+        <rate-limit-millis>0</rate-limit-millis>
+        <cb-enabled>true</cb-enabled>
+        <cb-calls>10</cb-calls>
+        <cb-millis>60000</cb-millis>
+    </service-profile>
+
+    <service service-id="MiraklProductsService">
+        <service-type>HTTP</service-type>
+        <enabled-flag>true</enabled-flag>
+        <log-name-prefix>mirakl</log-name-prefix>
+        <comm-log-enabled-flag>false</comm-log-enabled-flag>
+        <mock-mode-flag>false</mock-mode-flag>
+        <profile-id>mirakl.profile</profile-id>
+        <credential-id>MiraklProductsService.cred</credential-id>
+    </service>
+</services>
