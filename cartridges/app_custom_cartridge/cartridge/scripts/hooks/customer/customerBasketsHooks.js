@@ -48,12 +48,23 @@ function enrich(hookArguments) {
         if (!arg) {
             continue;
         }
-        if (arg.baskets && typeof arg.baskets.forEach === 'function') {
-            basketsResult = arg;
-            break;
+        // Probe defensively: on Script API objects (e.g. dw.customer.Customer)
+        // reading an unknown property THROWS rather than returning undefined,
+        // so guard each access and just skip that argument.
+        try {
+            if (!basketsResult && arg.baskets && typeof arg.baskets.forEach === 'function') {
+                basketsResult = arg;
+                break;
+            }
+        } catch (e) {
+            // not the baskets result - keep scanning
         }
-        if (arg.productItems && !singleBasket) {
-            singleBasket = arg;
+        try {
+            if (!singleBasket && arg.productItems && typeof arg.productItems.forEach === 'function') {
+                singleBasket = arg;
+            }
+        } catch (e2) {
+            // not a single basket - keep scanning
         }
     }
 
