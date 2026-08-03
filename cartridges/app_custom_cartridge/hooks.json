@@ -11,6 +11,10 @@
         {
             "name": "dw.ocapi.shop.product_search.modifyGETResponse",
             "script": "./cartridge/scripts/hooks/search/productSearchHooks.js"
+        },
+        {
+            "name": "dw.order.calculate",
+            "script": "./cartridge/scripts/hooks/cart/calculate.js"
         }
     ]
 }
