@@ -29,6 +29,46 @@ var miraklPriceHelper = require('*/cartridge/scripts/helpers/miraklPriceHelper')
 var DEFAULT_SELLER = 'Myer';
 
 /**
+ * True when the value can be iterated: a dw.util.Collection (has iterator()),
+ * a JS array (forEach), or an array-like (numeric length).
+ *
+ * @param {*} value - candidate collection
+ * @returns {boolean} whether it is iterable by iterateItems
+ */
+function isIterable(value) {
+    return !!value && (typeof value.iterator === 'function'
+        || typeof value.forEach === 'function'
+        || typeof value.length === 'number');
+}
+
+/**
+ * Iterates a collection that may be a dw.util.Collection (in a hook the OCAPI
+ * document's array properties are dw.util.List, NOT JS arrays), a JS array, or
+ * an array-like. dw collections have no JS `.forEach` - they use `.iterator()`.
+ *
+ * @param {Object} collection - the collection to iterate
+ * @param {Function} callback - invoked with each element
+ * @returns {void}
+ */
+function iterateItems(collection, callback) {
+    if (!collection) {
+        return;
+    }
+    if (typeof collection.iterator === 'function') {
+        var it = collection.iterator();
+        while (it.hasNext()) {
+            callback(it.next());
+        }
+    } else if (typeof collection.forEach === 'function') {
+        collection.forEach(callback);
+    } else if (typeof collection.length === 'number') {
+        for (var i = 0; i < collection.length; i++) {
+            callback(collection[i]);
+        }
+    }
+}
+
+/**
  * @param {dw.value.Money} money - a Money value
  * @returns {number|null} the numeric value, or null when not available
  */
@@ -139,7 +179,7 @@ function decorateBasketResponse(basketResponse) {
     if (!basketResponse || !basketResponse.productItems) {
         return;
     }
-    basketResponse.productItems.forEach(function (productItem) {
+    iterateItems(basketResponse.productItems, function (productItem) {
         try {
             decorateProductItem(productItem);
         } catch (e) {
@@ -152,5 +192,7 @@ function decorateBasketResponse(basketResponse) {
 
 module.exports = {
     decorateProductItem: decorateProductItem,
-    decorateBasketResponse: decorateBasketResponse
+    decorateBasketResponse: decorateBasketResponse,
+    isIterable: isIterable,
+    iterateItems: iterateItems
 };

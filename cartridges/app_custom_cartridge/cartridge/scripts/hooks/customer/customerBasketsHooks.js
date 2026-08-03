@@ -51,8 +51,10 @@ function enrich(hookArguments) {
         // Probe defensively: on Script API objects (e.g. dw.customer.Customer)
         // reading an unknown property THROWS rather than returning undefined,
         // so guard each access and just skip that argument.
+        // Note: in a hook the OCAPI document's array properties are
+        // dw.util.List (NOT JS arrays), so detect via isIterable, not .forEach.
         try {
-            if (!basketsResult && arg.baskets && typeof arg.baskets.forEach === 'function') {
+            if (!basketsResult && basketEnrichmentHelper.isIterable(arg.baskets)) {
                 basketsResult = arg;
                 break;
             }
@@ -60,7 +62,7 @@ function enrich(hookArguments) {
             // not the baskets result - keep scanning
         }
         try {
-            if (!singleBasket && arg.productItems && typeof arg.productItems.forEach === 'function') {
+            if (!singleBasket && basketEnrichmentHelper.isIterable(arg.productItems)) {
                 singleBasket = arg;
             }
         } catch (e2) {
@@ -69,8 +71,8 @@ function enrich(hookArguments) {
     }
 
     if (basketsResult) {
-        LOG.info('getCustomerBaskets hook: decorating {0} basket(s)', basketsResult.baskets.length);
-        basketsResult.baskets.forEach(function (basketResponse) {
+        LOG.info('getCustomerBaskets hook: decorating basket(s)');
+        basketEnrichmentHelper.iterateItems(basketsResult.baskets, function (basketResponse) {
             basketEnrichmentHelper.decorateBasketResponse(basketResponse);
         });
     } else if (singleBasket) {
