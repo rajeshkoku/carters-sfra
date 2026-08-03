@@ -76,6 +76,24 @@ function selectUnitPrice(prices, memberPricing) {
 }
 
 /**
+ * Removes all price adjustments from a product line item. Used to stop catalog
+ * promotions (e.g. the Myer One price-book promotion) from stacking on top of
+ * the Mirakl-authoritative price for 3P items.
+ *
+ * @param {dw.order.ProductLineItem} productLineItem - the line item to clear
+ * @returns {void}
+ */
+function removePriceAdjustments(productLineItem) {
+    var adjustments = [];
+    collections.forEach(productLineItem.getPriceAdjustments(), function (adjustment) {
+        adjustments.push(adjustment);
+    });
+    adjustments.forEach(function (adjustment) {
+        productLineItem.removePriceAdjustment(adjustment);
+    });
+}
+
+/**
  * Overrides the unit price of every 3P product line item with its Mirakl price.
  *
  * @param {dw.order.Basket} basket - the basket being calculated
@@ -103,6 +121,12 @@ function applyThreePOverrides(basket) {
 
             var unit = selectUnitPrice(data.prices, memberPricing);
             if (unit !== null) {
+                // Mirakl is the sole pricing authority for 3P items. Strip any
+                // price adjustments first (e.g. the catalog Myer One price-book
+                // promotion) so they don't stack on top of the Mirakl price and
+                // skew the total by the promotion's stale adjustment.
+                removePriceAdjustments(productLineItem);
+
                 // setPriceValue takes the UNIT price; SFCC computes the extended
                 // price as unit * quantity (matches base calculateProductPrices).
                 productLineItem.setPriceValue(unit);
