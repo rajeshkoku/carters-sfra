@@ -27,6 +27,10 @@
         {
             "name": "dw.ocapi.shop.customer.baskets.modifyGETResponse_v2",
             "script": "./cartridge/scripts/hooks/customer/customerBasketsHooks.js"
+        },
+        {
+            "name": "dw.ocapi.shop.customer.baskets.modifyGETResponse",
+            "script": "./cartridge/scripts/hooks/customer/customerBasketsHooks.js"
         }
     ]
 }
