@@ -17,6 +17,10 @@
             "script": "./cartridge/scripts/hooks/cart/calculate.js"
         },
         {
+            "name": "dw.order.calculateShipping",
+            "script": "./cartridge/scripts/hooks/cart/calculate.js"
+        },
+        {
             "name": "dw.ocapi.shop.customer.afterPOST",
             "script": "./cartridge/scripts/hooks/customer/customerHooks.js"
         },

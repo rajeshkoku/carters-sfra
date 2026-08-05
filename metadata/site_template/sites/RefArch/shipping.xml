@@ -2,7 +2,7 @@
 <!--
     Shipping methods.
 
-    Standard:  base fee $8.99, becomes FREE for merchandise totals >= $99.
+    Standard:  base fee $9.95, becomes FREE for merchandise totals >= $99.
                The $99 free-shipping threshold is expressed natively via the
                price table (order-value based), so it applies to EVERYONE
                (guest + all tiers) with no promotion required.
@@ -26,7 +26,7 @@
         <default-method-flag>true</default-method-flag>
         <tax-class-id>Standard</tax-class-id>
         <price-table>
-            <amount order-value="0.00">8.99</amount>
+            <amount order-value="0.00">9.95</amount>
             <amount order-value="99.00">0.00</amount>
         </price-table>
     </shipping-method>

@@ -25,8 +25,8 @@
 var Status = require('dw/system/Status');
 var Logger = require('dw/system/Logger');
 var collections = require('*/cartridge/scripts/util/collections');
-
-var BIG_AND_BULKY_METHOD_ID = 'BigAndBulky';
+var BIG_AND_BULKY_METHOD_ID = 'BigandBulky';
+var FREE_SHIPPING_THRESHOLD = 99;
 
 /**
  * Determines whether a basket contains at least one Big & Bulky product.
@@ -60,29 +60,85 @@ function basketHasBigAndBulkyItem(basket) {
  * @param {dw.ocapi.shop.basket.ShippingMethodResult} shippingMethodResult - response doc to mutate
  * @returns {dw.system.Status} Status.OK so the pipeline continues
  */
+function getStandardSubtotal(basket) {
+    var subtotal = 0;
+
+    collections.forEach(basket.getProductLineItems(), function (pli) {
+
+        var product = pli.getProduct();
+
+        if (
+            product &&
+            !(product.custom && product.custom.isBigAndBulky)
+        ) {
+            subtotal += pli.getAdjustedPrice().value;
+        }
+    });
+
+    return subtotal;
+}
+
 function modifyGETResponse(basket, shipment, shippingMethodResult) {
+
     try {
-        if (!shippingMethodResult || !shippingMethodResult.applicableShippingMethods) {
+
+        if (!shippingMethodResult ||
+            !shippingMethodResult.applicableShippingMethods) {
             return new Status(Status.OK);
         }
 
-        if (basketHasBigAndBulkyItem(basket)) {
-            // Basket needs Big & Bulky - leave the method list as-is.
-            return new Status(Status.OK);
-        }
+        var hasBigBulky = basketHasBigAndBulkyItem(basket);
+        var basketSubtotal = basket.getAdjustedMerchandizeTotalPrice().value;
+        var hasStandard = false;
+        collections.forEach(basket.getProductLineItems(), function (pli) {
 
-        // No oversized items: drop the Big & Bulky method from the list.
-        var methods = shippingMethodResult.applicableShippingMethods;
-        var filtered = methods.filter(function (method) {
-            return method.id !== BIG_AND_BULKY_METHOD_ID;
+            var product = pli.getProduct();
+
+            if (
+                product &&
+                !(product.custom && product.custom.isBigAndBulky)
+            ) {
+                hasStandard = true;
+            }
         });
-        shippingMethodResult.applicableShippingMethods = filtered;
+
+        shippingMethodResult.applicableShippingMethods =
+            shippingMethodResult.applicableShippingMethods.filter(function (method) {
+
+                // Standard only
+                if (!hasBigBulky && hasStandard) {
+
+                    return method.id === '001';
+                }
+
+                // Big & Bulky only
+                if (hasBigBulky && !hasStandard) {
+
+                    return method.id === BIG_AND_BULKY_METHOD_ID;
+                }
+
+                // Mixed cart
+                if (hasBigBulky && hasStandard) {
+
+                    if (basketSubtotal >= FREE_SHIPPING_THRESHOLD) {
+
+                        return method.id === BIG_AND_BULKY_METHOD_ID;
+                    }
+
+                    return method.id === 'StandardBigandBulky';
+                }
+
+                return false;
+            });
+
     } catch (e) {
+
         Logger.getLogger('shippingHooks', 'modifyGETResponse')
-            .error('Error filtering shipping methods: {0}', e.message);
+            .error(e.message);
     }
 
     return new Status(Status.OK);
 }
+
 
 exports.modifyGETResponse = modifyGETResponse;

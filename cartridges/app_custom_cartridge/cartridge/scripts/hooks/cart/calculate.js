@@ -32,7 +32,9 @@ var Logger = require('dw/system/Logger');
 var collections = require('*/cartridge/scripts/util/collections');
 var baseCalculate = require('app_storefront_base/cartridge/scripts/hooks/cart/calculate');
 var miraklPriceHelper = require('*/cartridge/scripts/helpers/miraklPriceHelper');
-
+var ShippingMgr = require('dw/order/ShippingMgr');
+var Status = require('dw/system/Status');
+var BIG_AND_BULKY_METHOD_ID = 'BigandBulky';
 var MYERONE_GROUP_ID = 'Myer_One';
 
 /**
@@ -147,18 +149,170 @@ function applyThreePOverrides(basket) {
  * @returns {dw.system.Status} the base calculation status
  */
 exports.calculate = function (basket) {
-    // Full standard calculation first (product prices, promotions, shipping, tax,
-    // totals) so non-3P items and everything else behave normally.
+    // Full standard calculation first
     var status = baseCalculate.calculate(basket);
 
-    // Then override 3P line item prices and refresh tax + totals.
-    if (applyThreePOverrides(basket)) {
-        HookMgr.callHook('dw.order.calculateTax', 'calculateTax', basket);
-        basket.updateTotals();
-    }
+    // Apply Mirakl pricing if required
+    applyThreePOverrides(basket);
+
+    // Always refresh tax and totals because shipping calculation
+    // may also have modified the basket.
+    HookMgr.callHook(
+        'dw.order.calculateTax',
+        'calculateTax',
+        basket
+    );
+
+    basket.updateTotals();
 
     return status;
 };
 
 // Shipping and tax are not customized here; the base implementations run via
 // their own hook registrations in app_storefront_base.
+
+var SMALL_CART_STANDARD_FEE = 9.95;
+var FREE_SHIPPING_THRESHOLD = 99;
+
+/**
+ * Custom shipping calculation.
+ * Business Rules:
+ * 1. Standard subtotal < 99  => $9.95 Standard shipping applies
+ * 2. Standard subtotal >= 99 => Free Standard shipping ($0)
+ * 3. Big & Bulky charge is always calculated by SFCC (Product Fixed Cost)
+ *    and is NOT touched here - it is applied as a separate product shipping
+ *    line item by ShippingMgr.applyShippingCost.
+ *
+ * Covers all four scenarios:
+ *   - all standard items < $99      -> $9.95 standard
+ *   - all standard items >= $99     -> $0 standard
+ *   - standard + big & bulky, std < $99 -> $9.95 standard + B&B fixed cost
+ *   - standard + big & bulky, std >= $99 -> $0 standard + B&B fixed cost
+ */
+exports.calculateShipping = function (basket) {
+
+    if (!basket) {
+        return new Status(Status.OK);
+    }
+
+    collections.forEach(basket.getShipments(), function (shipment) {
+
+        var standardSubtotal = 0;
+        var hasBigBulky = false;
+        var hasStandard = false;
+
+        collections.forEach(shipment.getProductLineItems(), function (pli) {
+
+            var product = pli.getProduct();
+
+            if (!product) {
+                return;
+            }
+
+            if (product.custom && product.custom.isBigAndBulky) {
+                hasBigBulky = true;
+            } else {
+                hasStandard = true;
+                standardSubtotal += pli.getAdjustedPrice().value;
+            }
+        });
+        var basketSubtotal = basket.getAdjustedMerchandizeTotalPrice().value;
+
+        // Select shipping method BEFORE applying shipping cost
+        var methods = ShippingMgr
+            .getShipmentShippingModel(shipment)
+            .getApplicableShippingMethods();
+
+        var selectedMethod = null;
+
+        collections.forEach(methods, function (method) {
+
+            // Standard only
+            if (!hasBigBulky && hasStandard) {
+
+                if (method.ID === '001') {
+                    selectedMethod = method;
+                }
+            }
+
+            // Big & Bulky only
+            else if (hasBigBulky && !hasStandard) {
+
+                if (method.ID === BIG_AND_BULKY_METHOD_ID) {
+                    selectedMethod = method;
+                }
+            }
+
+            // Mixed cart
+            else if (hasBigBulky && hasStandard) {
+
+                if (basketSubtotal >= FREE_SHIPPING_THRESHOLD) {
+
+                    if (method.ID === BIG_AND_BULKY_METHOD_ID) {
+                        selectedMethod = method;
+                    }
+
+                } else {
+
+                    if (method.ID === 'StandardBigandBulky') {
+                        selectedMethod = method;
+                    }
+                }
+            }
+        });
+
+        if (selectedMethod) {
+            shipment.setShippingMethod(selectedMethod);
+        }
+    });
+
+    // Recalculate shipping after selecting the method
+    ShippingMgr.applyShippingCost(basket);
+
+    collections.forEach(basket.getShipments(), function (shipment) {
+
+        var shippingLineItem = shipment.getStandardShippingLineItem();
+
+        if (!shippingLineItem) {
+            return;
+        }
+
+        var standardSubtotal = 0;
+        var hasBigBulky = false;
+        var hasStandard = false;
+
+        collections.forEach(shipment.getProductLineItems(), function (pli) {
+
+            var product = pli.getProduct();
+
+            if (!product) {
+                return;
+            }
+
+            if (product.custom && product.custom.isBigAndBulky) {
+                hasBigBulky = true;
+            } else {
+                hasStandard = true;
+                standardSubtotal += pli.getAdjustedPrice().value;
+            }
+        });
+
+        // Only override Standard shipping.
+        // Big & Bulky shipping is calculated from Product Fixed Cost in BM.
+        if (!hasBigBulky) {
+
+            var basketSubtotal =
+                basket.getAdjustedMerchandizeTotalPrice().value;
+
+            if (basketSubtotal >= FREE_SHIPPING_THRESHOLD) {
+                shippingLineItem.setPriceValue(0);
+            } else {
+                shippingLineItem.setPriceValue(SMALL_CART_STANDARD_FEE);
+            }
+        }
+    });
+
+    basket.updateTotals();
+
+    return new Status(Status.OK);
+};
