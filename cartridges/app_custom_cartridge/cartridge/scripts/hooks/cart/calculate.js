@@ -216,7 +216,7 @@ exports.calculateShipping = function (basket) {
                 standardSubtotal += pli.getAdjustedPrice().value;
             }
         });
-        var basketSubtotal = basket.getAdjustedMerchandizeTotalPrice().value;
+        var basketSubtotal = shipment.getAdjustedMerchandizeTotalPrice().value;
 
         // Select shipping method BEFORE applying shipping cost
         var methods = ShippingMgr
