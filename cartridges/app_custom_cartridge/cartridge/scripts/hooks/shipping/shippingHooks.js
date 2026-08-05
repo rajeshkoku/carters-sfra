@@ -102,33 +102,15 @@ function modifyGETResponse(basket, shipment, shippingMethodResult) {
             }
         });
 
+        var selectedMethod = shipment.getShippingMethod();
+
+        if (!selectedMethod) {
+            return new Status(Status.OK);
+        }
+
         shippingMethodResult.applicableShippingMethods =
             shippingMethodResult.applicableShippingMethods.filter(function (method) {
-
-                // Standard only
-                if (!hasBigBulky && hasStandard) {
-
-                    return method.id === '001';
-                }
-
-                // Big & Bulky only
-                if (hasBigBulky && !hasStandard) {
-
-                    return method.id === BIG_AND_BULKY_METHOD_ID;
-                }
-
-                // Mixed cart
-                if (hasBigBulky && hasStandard) {
-
-                    if (basketSubtotal >= FREE_SHIPPING_THRESHOLD) {
-
-                        return method.id === BIG_AND_BULKY_METHOD_ID;
-                    }
-
-                    return method.id === 'StandardBigandBulky';
-                }
-
-                return false;
+                return method.id === selectedMethod.ID;
             });
 
     } catch (e) {
