@@ -195,6 +195,31 @@ function extractDeliveryInfo(offer) {
 }
 
 /**
+ * Extracts the fields needed to place a Mirakl order (OR01) from an offer.
+ *
+ * @param {Object} offer - the selected Mirakl offer
+ * @returns {Object|null} order-relevant offer data, or null
+ */
+function extractOrderInfo(offer) {
+    if (!offer) {
+        return null;
+    }
+    var shippingTypeCode = offer.min_shipping_type
+        || (offer.shipping_types && offer.shipping_types.length && offer.shipping_types[0].code)
+        || null;
+    return {
+        offerId: offer.offer_id !== undefined && offer.offer_id !== null
+            ? String(offer.offer_id) : null,
+        shopId: offer.shop_id || null,
+        shopName: offer.shop_name || null,
+        shopSku: offer.shop_sku || null,
+        shippingTypeCode: shippingTypeCode,
+        leadTimeToShip: toNumber(offer.leadtime_to_ship),
+        currency: offer.currency_iso_code || null
+    };
+}
+
+/**
  * Fetches (and caches) the Mirakl response for a 3P product and returns the
  * selected offer, or null when the product is not 3P / has no Mirakl id / the
  * call fails.
@@ -245,7 +270,8 @@ function getMiraklData(product) {
         }
         return {
             prices: extractPrices(offer),
-            delivery: extractDeliveryInfo(offer)
+            delivery: extractDeliveryInfo(offer),
+            order: extractOrderInfo(offer)
         };
     } catch (e) {
         Logger.getLogger('mirakl', 'price')
@@ -271,5 +297,6 @@ module.exports = {
     getMiraklPrices: getMiraklPrices,
     // exported for unit testing
     extractPrices: extractPrices,
-    extractDeliveryInfo: extractDeliveryInfo
+    extractDeliveryInfo: extractDeliveryInfo,
+    extractOrderInfo: extractOrderInfo
 };

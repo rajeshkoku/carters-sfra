@@ -39,4 +39,21 @@
         <profile-id>mirakl.profile</profile-id>
         <credential-id>MiraklProductsService.cred</credential-id>
     </service>
+
+    <!-- OR01 order-creation service (POST /api/orders). Same base URL + token. -->
+    <service-credential credential-id="MiraklOrdersService.cred">
+        <url>https://nagarroau-dev.mirakl.net</url>
+        <user></user>
+        <password></password>
+    </service-credential>
+
+    <service service-id="MiraklOrdersService">
+        <service-type>HTTP</service-type>
+        <enabled-flag>true</enabled-flag>
+        <log-name-prefix>mirakl</log-name-prefix>
+        <comm-log-enabled-flag>false</comm-log-enabled-flag>
+        <mock-mode-flag>false</mock-mode-flag>
+        <profile-id>mirakl.profile</profile-id>
+        <credential-id>MiraklOrdersService.cred</credential-id>
+    </service>
 </services>

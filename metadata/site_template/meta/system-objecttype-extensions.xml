@@ -85,4 +85,56 @@
             </attribute-group>
         </group-definitions>
     </type-extension>
+    <type-extension type-id="Order">
+        <custom-attribute-definitions>
+            <attribute-definition attribute-id="miraklCommercialId">
+                <display-name xml:lang="x-default">Mirakl Commercial Id</display-name>
+                <description xml:lang="x-default">The commercial_id sent to Mirakl (the SFCC order number).</description>
+                <type>string</type>
+                <mandatory-flag>false</mandatory-flag>
+                <externally-managed-flag>false</externally-managed-flag>
+                <min-length>0</min-length>
+            </attribute-definition>
+            <attribute-definition attribute-id="miraklOrderIds">
+                <display-name xml:lang="x-default">Mirakl Order Ids</display-name>
+                <description xml:lang="x-default">Comma-separated Mirakl order ids returned by OR01 (one per shop).</description>
+                <type>string</type>
+                <mandatory-flag>false</mandatory-flag>
+                <externally-managed-flag>false</externally-managed-flag>
+                <min-length>0</min-length>
+            </attribute-definition>
+            <attribute-definition attribute-id="miraklOrderState">
+                <display-name xml:lang="x-default">Mirakl Order State</display-name>
+                <description xml:lang="x-default">The order_state returned by Mirakl (e.g. WAITING_DEBIT_PAYMENT).</description>
+                <type>string</type>
+                <mandatory-flag>false</mandatory-flag>
+                <externally-managed-flag>false</externally-managed-flag>
+                <min-length>0</min-length>
+            </attribute-definition>
+            <attribute-definition attribute-id="miraklSyncStatus">
+                <display-name xml:lang="x-default">Mirakl Sync Status</display-name>
+                <description xml:lang="x-default">Status of sending 3P items to Mirakl: sent or failed.</description>
+                <type>enum-of-string</type>
+                <mandatory-flag>false</mandatory-flag>
+                <externally-managed-flag>false</externally-managed-flag>
+                <value-definitions>
+                    <value-definition>
+                        <value>sent</value>
+                    </value-definition>
+                    <value-definition>
+                        <value>failed</value>
+                    </value-definition>
+                </value-definitions>
+            </attribute-definition>
+        </custom-attribute-definitions>
+        <group-definitions>
+            <attribute-group group-id="mirakl">
+                <display-name xml:lang="x-default">Mirakl</display-name>
+                <attribute attribute-id="miraklCommercialId"/>
+                <attribute attribute-id="miraklOrderIds"/>
+                <attribute attribute-id="miraklOrderState"/>
+                <attribute attribute-id="miraklSyncStatus"/>
+            </attribute-group>
+        </group-definitions>
+    </type-extension>
 </metadata>

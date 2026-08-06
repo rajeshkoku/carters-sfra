@@ -32,6 +32,25 @@ module.exports = {
     // Channel used to fetch the Myer One price from Mirakl.
     CHANNEL_CODE: 'MYERONE',
 
+    // ----- OR01 order-creation config -----
+    // Mirakl channel the order is placed on.
+    ORDER_CHANNEL_CODE: 'INIT',
+    ORDER_TAX_MODE: 'TAX_INCLUDED',
+    ORDER_PAYMENT_WORKFLOW: 'PAY_ON_ACCEPTANCE',
+    ORDER_SCORED: true,
+    CUSTOMER_DIRECTLY_PAYS_SELLER: false,
+    CUSTOMER_LOCALE: 'en_GB',
+    TAX_CODE: 'GST',
+
+    // POC STATIC address mapping. The POC uses US-style addresses but Mirakl
+    // dev expects AU zones/states, so these are hardcoded for the POC. In
+    // production, derive shipping_zone_code + state from the order's shipping
+    // address, and map the 2-letter country to its ISO3 code.
+    POC_COUNTRY: 'AU',
+    POC_COUNTRY_ISO3: 'AUS',
+    POC_STATE: 'VICTORIA',
+    POC_SHIPPING_ZONE_CODE: 'AU-VICTORIA',
+
     /**
      * Authorization header value for the Mirakl service.
      *
