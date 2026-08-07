@@ -35,7 +35,7 @@ module.exports = {
     // ----- OR01 order-creation config -----
     // Mirakl channel the order is placed on.
     ORDER_CHANNEL_CODE: 'INIT',
-    ORDER_TAX_MODE: 'TAX_INCLUDED',
+    ORDER_TAX_MODE: 'TAX_EXCLUDED',
     ORDER_PAYMENT_WORKFLOW: 'PAY_ON_ACCEPTANCE',
     ORDER_SCORED: true,
     CUSTOMER_DIRECTLY_PAYS_SELLER: false,

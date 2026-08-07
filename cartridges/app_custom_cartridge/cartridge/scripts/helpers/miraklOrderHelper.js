@@ -112,6 +112,7 @@ function buildOffers(order) {
 
         var qty = pli.getQuantityValue() || 1;
         var grossMoney = pli.getAdjustedGrossPrice();
+        var netPrice = pli.getAdjustedNetPrice();
         var extendedGross = grossMoney && grossMoney.available ? grossMoney.value : pli.getPriceValue();
         var unitGross = round2(extendedGross / qty);
         var taxMoney = pli.getAdjustedTax();
@@ -121,14 +122,14 @@ function buildOffers(order) {
             currency_iso_code: data.order.currency || order.getCurrencyCode(),
             delivery_date: deliveryWindow(data.order.leadTimeToShip),
             quantity: qty,
-            offer_price: unitGross,
-            price: round2(extendedGross),
-            shipping_price: 0.00,
+            offer_price: netPrice.value,
+            price: netPrice.value,
+            shipping_price: pli.shipment.adjustedShippingTotalNetPrice.value,
             shipping_type_code: data.order.shippingTypeCode,
             taxes: [{
                 code: miraklConfig.TAX_CODE,
-                rate: pli.getTaxRate() * 100,
-                amount: taxMoney && taxMoney.available ? round2(taxMoney.value) : 0
+                rate: 10,
+                amount: pli.tax.value
             }]
         });
     });
