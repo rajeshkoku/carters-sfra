@@ -17,6 +17,7 @@
  *   offers[].taxes           <- { GST, rate=taxRate*100, amount=line tax }
  *   offers[].quantity        <- line item quantity
  *   offers[].shipping_price  <- 0 (3P ships free)
+ *   offers[].shipping_taxes  <- { GST, rate=10, amount=shipping tax }
  *   delivery_date            <- now + leadtime_to_ship (derived)
  *   channel/tax mode/workflow/scored/zone <- static (miraklConfig)
  *
@@ -43,7 +44,16 @@ var DATE_FMT = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'";
  * @returns {number} the rounded value
  */
 function round2(value) {
-    return Math.round((value + Number.EPSILON) * 100) / 100;
+    var numericValue = Number(value);
+
+    // Number.EPSILON is not available in all SFCC server-side JavaScript
+    // runtimes. Using it when undefined produces NaN, which JSON.stringify
+    // serializes as null and Mirakl treats as an empty amount.
+    if (!isFinite(numericValue)) {
+        return 0;
+    }
+
+    return Math.round((numericValue + 0.0000001) * 100) / 100;
 }
 
 /**
@@ -116,6 +126,15 @@ function buildOffers(order) {
         var extendedGross = grossMoney && grossMoney.available ? grossMoney.value : pli.getPriceValue();
         var unitGross = round2(extendedGross / qty);
         var taxMoney = pli.getAdjustedTax();
+        var taxRate = 10;
+        var shippingMoney = pli.shipment ? pli.shipment.adjustedShippingTotalNetPrice : null;
+        var shippingPrice = shippingMoney && shippingMoney.available ? Number(shippingMoney.value) : 0;
+        // A non-numeric Money value would otherwise become null in JSON and be
+        // rejected by Mirakl as an empty shipping tax amount.
+        if (!isFinite(shippingPrice)) {
+            shippingPrice = 0;
+        }
+        var shippingTax = round2(shippingPrice * taxRate / 100);
 
         offers.push({
             offer_id: data.order.offerId,
@@ -124,12 +143,17 @@ function buildOffers(order) {
             quantity: qty,
             offer_price: netPrice.value,
             price: netPrice.value,
-            shipping_price: pli.shipment.adjustedShippingTotalNetPrice.value,
+            shipping_price: shippingPrice,
             shipping_type_code: data.order.shippingTypeCode,
             taxes: [{
                 code: miraklConfig.TAX_CODE,
-                rate: 10,
+                rate: taxRate,
                 amount: pli.tax.value
+            }],
+            shipping_taxes: [{
+                code: miraklConfig.TAX_CODE,
+                rate: taxRate,
+                amount: shippingTax
             }]
         });
     });
