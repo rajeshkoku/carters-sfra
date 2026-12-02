@@ -1,0 +1,12 @@
+{
+    "hooks": [
+        {
+            "name": "app.payment.processor.salesforcepg_processor",
+            "script": "./cartridge/scripts/hooks/payment/processor/salesforcepg_processor"
+        },
+        {
+            "name": "app.payment.form.processor.salesforcepg_processor",
+            "script": "./cartridge/scripts/hooks/payment/processor/salesforcepg_processor_form_processor"
+        }
+    ]
+}

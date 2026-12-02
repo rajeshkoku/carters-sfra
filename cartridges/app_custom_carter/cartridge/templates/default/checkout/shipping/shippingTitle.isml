@@ -1,0 +1,7 @@
+<isif condition="${shippingModel.selectedShippingMethod.fulfillmentType === 'boss'}">
+    <p class="summary-section-label shipping-addr-label">${Resource.msg('label.boss.destination', 'fulfillment', null)}</p>
+<iselseif condition="${shippingModel.selectedShippingMethod.storePickupEnabled === true}">
+    <p class="summary-section-label shipping-addr-label">${Resource.msg('label.instore.pickup.from', 'instorePickup', null)}</p>
+<iselse>
+    <p class="summary-section-label shipping-addr-label">${Resource.msg('label.order.shipping.address', 'confirmation', null)}</p>
+</isif>

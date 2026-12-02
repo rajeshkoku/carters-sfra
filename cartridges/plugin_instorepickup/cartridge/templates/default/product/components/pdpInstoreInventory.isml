@@ -1,0 +1,37 @@
+<div class="row">
+    <div class="col">
+        <div>
+            <button class="btn btn-outline-primary btn-get-in-store-inventory"
+                    data-action-url="${pdict.pickUpInStore.actionUrl}"
+                    data-ats-action-url="${pdict.pickUpInStore.atsActionUrl}"
+                    data-modal-close-text=${Resource.msg('label.modal.close.text','instorePickup',null)}
+                    type="button"
+                    ${!product.readyToOrder || !product.available || !product.availableForInStorePickup ? "disabled" : ""}>
+                ${Resource.msg('button.availability.select.store','instorePickup',null)}
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col">
+        <div class="card selected-store-with-inventory display-none">
+            <div class="card-header">
+                <h5 class="float-start">${Resource.msg('msg.in.store.inventory.selected.store.title','instorePickup',null)}</h5>
+
+                <button type="button" class="close float-end" id="remove-store-selection" aria-label="${Resource.msg('label.modal.close.text','instorePickup',null)}"><span aria-hidden="true">&times;</span></button>
+            </div>
+
+            <!-- for placing the selected store details on PDP page-->
+            <div class="card-body">
+            </div>
+
+            <div>
+                <button class="btn change-store btn-outline-primary" data-action-url="${pdict.pickUpInStore.actionUrl}" type="button">
+                    ${Resource.msg('button.change.store','instorePickup',null)}
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>

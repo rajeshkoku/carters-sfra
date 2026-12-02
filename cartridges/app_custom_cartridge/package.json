@@ -1,4 +1,0 @@
-{
-    "hooks": "./hooks.json",
-    "caches": "./cartridge/caches.json"
-}

@@ -137,4 +137,40 @@
             </attribute-group>
         </group-definitions>
     </type-extension>
+    <type-extension type-id="Shipment">
+        <custom-attribute-definitions>
+            <attribute-definition attribute-id="storeName">
+                <display-name xml:lang="x-default">Pickup Store Name</display-name>
+                <description xml:lang="x-default">Name of the selected BOPIS or BOSS store.</description>
+                <type>string</type>
+                <mandatory-flag>false</mandatory-flag>
+                <externally-managed-flag>false</externally-managed-flag>
+                <min-length>0</min-length>
+            </attribute-definition>
+            <attribute-definition attribute-id="pickUpFirstName">
+                <display-name xml:lang="x-default">Pickup First Name</display-name>
+                <description xml:lang="x-default">First name of the person collecting the BOPIS or BOSS order.</description>
+                <type>string</type>
+                <mandatory-flag>false</mandatory-flag>
+                <externally-managed-flag>false</externally-managed-flag>
+                <min-length>0</min-length>
+            </attribute-definition>
+            <attribute-definition attribute-id="pickUpLastName">
+                <display-name xml:lang="x-default">Pickup Last Name</display-name>
+                <description xml:lang="x-default">Last name of the person collecting the BOPIS or BOSS order.</description>
+                <type>string</type>
+                <mandatory-flag>false</mandatory-flag>
+                <externally-managed-flag>false</externally-managed-flag>
+                <min-length>0</min-length>
+            </attribute-definition>
+        </custom-attribute-definitions>
+        <group-definitions>
+            <attribute-group group-id="storeFulfillment">
+                <display-name xml:lang="x-default">Store Fulfillment</display-name>
+                <attribute attribute-id="storeName"/>
+                <attribute attribute-id="pickUpFirstName"/>
+                <attribute attribute-id="pickUpLastName"/>
+            </attribute-group>
+        </group-definitions>
+    </type-extension>
 </metadata>
